@@ -1,0 +1,60 @@
+{
+  "problem": "PC-91329",
+  "scope": "Selected technical tool excerpts from the main Codex session, with input and result fragments. The exploratory histograms use numerical degrees and the separate SVD check uses sampled winding angles. Only degree.py supplies the exact winding certificates. The auxiliary integer example calculation has the opposite common orientation and gives the full windings. The fixed-row proposal check concerns one instance.",
+  "events": [
+    {
+      "start_utc": "2026-12-29T15:32:41.376Z",
+      "input_excerpt": "print(Counter(t[2] for t in test))",
+      "returned_utc": "2026-12-29T15:32:42.052Z",
+      "output_excerpt": "Counter({np.int64(3): 286, np.int64(4): 223, np.int64(2): 182, np.int64(5): 165, np.int64(1): 119, np.int64(6): 81, np.int64(7): 54, np.int64(0): 43, np.int64(8): 23, np.int64(9): 17, np.int64(10): 7})"
+    },
+    {
+      "start_utc": "2026-12-29T15:33:13.688Z",
+      "input_excerpt": "degree(a,np.exp(1j*r.uniform(0,np.pi,size=4))) for j in range(500)",
+      "returned_utc": "2026-12-29T15:33:13.881Z",
+      "output_excerpt": "Counter({-1: 177, 1: 166, 0: 157})"
+    },
+    {
+      "start_utc": "2026-12-29T15:35:51.738Z",
+      "input_excerpt": "from degree import *\nfrom random import Random\nr=Random(91329)\nfail=[]\nsmall={}\nfor i in range(500):\n rows=[[[r.randint(-30,30) for _ in range(3)] for _ in range(3)] for _ in range(6)]\n t=witness(rows)\n if not t:fail.append(i)\n else:small[t[:2]]=1+small.get(t[:2],0)\nprint(len(fail),small)",
+      "returned_utc": "2026-12-29T15:35:52.440Z",
+      "output_excerpt": "0 {(0, 1): 471, (0, 2): 29}"
+    },
+    {
+      "start_utc": "2026-12-29T15:37:28.602Z",
+      "input_excerpt": "for i in range(7):\n a=np.delete(example(),i,axis=0)\n h,k,p,ds=witness(ee()[:i]+ee()[i+1:])\n spots=[j for j in range(6) if j not in (h,k)]\n A=a[spots,p]@frame(a[h,p])\n out=[]\n for q in range(3):\n  if q==p: continue\n  B=a[spots,q]@frame(a[k,q])\n  for c in [A*B,A*B.conj()]:\n   L=np.c_[a[spots,3-p-q]*c.real[:,None],-a[spots,3-p-q]*c.imag[:,None]]\n   _,s,v=np.linalg.svd(L)\n   v[-2,:]*=np.sign(np.linalg.det(v))\n   t=np.linspace(0,2*np.pi,10001)\n   w=np.stack([np.cos(t),np.sin(t)],axis=1)@(v[-2:,:3]+1j*v[-2:,3:])\n   u=(w*w).sum(1)\n   phase=np.unwrap(np.angle(u))\n   out.append((round((phase[-1]-phase[0])/(4*np.pi)),round(float(abs(u).min()),5)))\n print(i,ds,out)",
+      "returned_utc": "2026-12-29T15:37:28.902Z",
+      "output_excerpt": "0 [0, 1, -1, -1] [(0, 0.04696), (1, 0.47459), (-1, 0.76069), (-1, 0.02204)]\n1 [-1, -1, 0, 1] [(-1, 0.76069), (-1, 0.02204), (0, 0.04696), (1, 0.47459)]\n2 [0, 1, -1, -1] [(0, 0.04696), (1, 0.47459), (-1, 0.76069), (-1, 0.02204)]\n3 [-1, 1, 0, 1] [(-1, 0.76724), (1, 0.28185), (0, 0.65066), (1, 0.28048)]\n4 [0, -1, 1, -1] [(0, 0.65066), (-1, 0.28048), (1, 0.76724), (-1, 0.28185)]\n5 [0, -1, 1, -1] [(0, 0.65066), (-1, 0.28048), (1, 0.76724), (-1, 0.28185)]\n6 [0, 1, 0, 0] [(0, 0.97951), (1, 0.04516), (0, 0.99773), (0, 0.17771)]"
+    },
+    {
+      "start_utc": "2026-12-29T15:39:24.993Z",
+      "input_excerpt": "from itertools import permutations,combinations\ncycles=set()\npairs=set(combinations(range(1,6),2))\nfor seq in permutations(range(1,6)):\n z=frozenset(tuple(sorted((seq[i-1],seq[i]))) for i in range(5))\n cycles.add(z)\ndef signs(s):\n return frozenset(t for t in combinations(range(6),3) if sum(1 for p in combinations(t,2) if 0 not in p and p not in s)%2)\ndef both(z):return frozenset([z,frozenset(combinations(range(6),3))-z])\npat=list(set(both(signs(r)) for r in cycles))\ndef act(p,z):return both(frozenset(tuple(sorted(p[i] for i in t)) for t in next(iter(z))))\nA={tuple(pat.index(act(p,z)) for z in pat) for p in permutations(range(6))}\nprint('cycles, patterns, action size',len(cycles),len(pat),len(A))",
+      "returned_utc": "2026-12-29T15:39:25.069Z",
+      "output_excerpt": "cycles, patterns, action size 12 6 720"
+    },
+    {
+      "start_utc": "2026-12-29T15:40:26.180Z",
+      "input_excerpt": "verify_proposal.py --ambiguous fixed.json",
+      "returned_utc": "2026-12-29T15:40:26.423Z",
+      "output_excerpt": "ACCEPTED: these 6 settings do NOT identify every pure state"
+    },
+    {
+      "start_utc": "2026-12-29T15:40:26.180Z",
+      "input_excerpt": "python3.11 -IB degree.py",
+      "returned_utc": "2026-12-29T15:40:26.423Z",
+      "output_excerpt": "0 2 5 0 [0, 1, -1, -1]\n1 3 5 1 [-1, -1, 0, 1]\n2 4 5 2 [0, 1, -1, -1]\n3 2 5 1 [-1, 1, 0, 1]\n4 0 5 2 [0, -1, 1, -1]\n5 1 5 0 [0, -1, 1, -1]\n6 0 3 0 [0, 1, 0, 0]"
+    },
+    {
+      "start_utc": "2026-12-29T15:41:17.630Z",
+      "input_excerpt": "python3.11 -IB degree.py eight.json",
+      "returned_utc": "2026-12-29T15:41:17.723Z",
+      "output_excerpt": "(0, 1, 0, [-1, -1, -1, -1])"
+    },
+    {
+      "start_utc": "2026-12-29T15:41:17.630Z",
+      "input_excerpt": "example.py",
+      "returned_utc": "2026-12-29T15:41:17.723Z",
+      "output_excerpt": "[2, 2, 2, 2] 8"
+    }
+  ]
+}
